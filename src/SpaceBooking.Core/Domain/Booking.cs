@@ -10,6 +10,8 @@ public class Booking
     public DateTime Start { get; set; }
     public DateTime End { get; set; }
     public BookingStatus Status { get; set; }
+    public long AmountCents { get; set; }
+    public DateTime? CancelledAt { get; set; }
 }
 
 public enum BookingStatus

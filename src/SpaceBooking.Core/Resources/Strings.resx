@@ -53,4 +53,16 @@
   <data name="BookingNotActive" xml:space="preserve">
     <value>Booking {0} is not active.</value>
   </data>
+  <data name="SpaceHasPaidBookings" xml:space="preserve">
+    <value>Space {0} has paid bookings and cannot be deleted.</value>
+  </data>
+  <data name="BookingAlreadyPaid" xml:space="preserve">
+    <value>Booking {0} has already been paid.</value>
+  </data>
+  <data name="PaymentDeclined" xml:space="preserve">
+    <value>Payment for booking {0} was declined for {1}.</value>
+  </data>
+  <data name="RefundFailed" xml:space="preserve">
+    <value>The refund for booking {0} could not be completed.</value>
+  </data>
 </root>

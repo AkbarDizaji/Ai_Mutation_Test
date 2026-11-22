@@ -53,4 +53,16 @@
   <data name="BookingNotActive" xml:space="preserve">
     <value>رزرو {0} فعال نیست.</value>
   </data>
+  <data name="SpaceHasPaidBookings" xml:space="preserve">
+    <value>فضای {0} رزرو پولی دارد و قابل حذف نیست.</value>
+  </data>
+  <data name="BookingAlreadyPaid" xml:space="preserve">
+    <value>هزینه‌ی رزرو {0} قبلاً پرداخت شده است.</value>
+  </data>
+  <data name="PaymentDeclined" xml:space="preserve">
+    <value>پرداخت رزرو {0} برای {1} رد شد.</value>
+  </data>
+  <data name="RefundFailed" xml:space="preserve">
+    <value>بازپرداخت رزرو {0} انجام نشد.</value>
+  </data>
 </root>

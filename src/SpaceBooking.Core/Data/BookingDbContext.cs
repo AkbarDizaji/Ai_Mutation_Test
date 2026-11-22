@@ -7,6 +7,8 @@ public class BookingDbContext(DbContextOptions<BookingDbContext> options) : DbCo
 {
     public DbSet<Space> Spaces => Set<Space>();
     public DbSet<Booking> Bookings => Set<Booking>();
+    public DbSet<Payment> Payments => Set<Payment>();
+    public DbSet<AuditEntry> AuditEntries => Set<AuditEntry>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -26,6 +28,23 @@ public class BookingDbContext(DbContextOptions<BookingDbContext> options) : DbCo
                 .WithMany(s => s.Bookings)
                 .HasForeignKey(b => b.SpaceId)
                 .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<Payment>(payment =>
+        {
+            payment.Property(p => p.ProviderReference).HasMaxLength(100);
+            payment.HasIndex(p => p.BookingId).IsUnique();
+            payment
+                .HasOne(p => p.Booking)
+                .WithMany()
+                .HasForeignKey(p => p.BookingId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<AuditEntry>(entry =>
+        {
+            entry.Property(e => e.Action).HasMaxLength(64);
+            entry.HasIndex(e => e.BookingId);
         });
     }
 }

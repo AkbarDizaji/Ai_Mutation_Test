@@ -56,6 +56,15 @@ namespace SpaceBooking.Core.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Booking {0} has already been paid..
+        /// </summary>
+        public static string BookingAlreadyPaid {
+            get {
+                return ResourceManager.GetString("BookingAlreadyPaid", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Booking {0} is not active..
         /// </summary>
         public static string BookingNotActive {
@@ -88,6 +97,33 @@ namespace SpaceBooking.Core.Resources {
         public static string InvalidBookingPeriod {
             get {
                 return ResourceManager.GetString("InvalidBookingPeriod", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Payment for booking {0} was declined for {1}..
+        /// </summary>
+        public static string PaymentDeclined {
+            get {
+                return ResourceManager.GetString("PaymentDeclined", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The refund for booking {0} could not be completed..
+        /// </summary>
+        public static string RefundFailed {
+            get {
+                return ResourceManager.GetString("RefundFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Space {0} has paid bookings and cannot be deleted..
+        /// </summary>
+        public static string SpaceHasPaidBookings {
+            get {
+                return ResourceManager.GetString("SpaceHasPaidBookings", resourceCulture);
             }
         }
     }
