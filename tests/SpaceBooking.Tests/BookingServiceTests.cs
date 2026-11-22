@@ -1,0 +1,91 @@
+using SpaceBooking.Core.Domain;
+using SpaceBooking.Core.Services;
+
+namespace SpaceBooking.Tests;
+
+public class BookingServiceTests : IDisposable
+{
+    private static readonly DateTime Monday9 = new(2030, 1, 7, 9, 0, 0);
+
+    private readonly TestDatabase _database = new();
+    private readonly BookingService _bookings;
+    private readonly Space _space;
+
+    public BookingServiceTests()
+    {
+        _space = new SpaceService(_database.Context).Create("Studio A", 12);
+        _bookings = new BookingService(_database.Context);
+    }
+
+    [Fact]
+    public void Create_stores_an_active_booking()
+    {
+        var booking = _bookings.Create(_space.Id, "Ana", "ana@example.com", Monday9, Monday9.AddHours(2));
+
+        using var context = _database.CreateContext();
+        var stored = context.Bookings.Single(b => b.Id == booking.Id);
+        Assert.Equal(BookingStatus.Active, stored.Status);
+        Assert.Equal(Monday9, stored.Start);
+        Assert.Equal(Monday9.AddHours(2), stored.End);
+        Assert.Equal("ana@example.com", stored.CustomerEmail);
+    }
+
+    [Fact]
+    public void Create_rejects_a_booking_that_ends_before_it_starts()
+    {
+        Assert.Throws<InvalidBookingPeriodException>(
+            () => _bookings.Create(_space.Id, "Ana", "ana@example.com", Monday9, Monday9));
+    }
+
+    [Fact]
+    public void Create_rejects_an_overlapping_booking()
+    {
+        _bookings.Create(_space.Id, "Ana", "ana@example.com", Monday9, Monday9.AddHours(2));
+
+        Assert.Throws<BookingOverlapException>(
+            () => _bookings.Create(_space.Id, "Bo", "bo@example.com", Monday9.AddHours(1), Monday9.AddHours(3)));
+    }
+
+    [Fact]
+    public void Create_allows_back_to_back_bookings()
+    {
+        _bookings.Create(_space.Id, "Ana", "ana@example.com", Monday9, Monday9.AddHours(2));
+
+        var next = _bookings.Create(_space.Id, "Bo", "bo@example.com", Monday9.AddHours(2), Monday9.AddHours(3));
+
+        Assert.Equal(BookingStatus.Active, next.Status);
+    }
+
+    [Fact]
+    public void Create_ignores_cancelled_bookings_when_checking_overlap()
+    {
+        var first = _bookings.Create(_space.Id, "Ana", "ana@example.com", Monday9, Monday9.AddHours(2));
+        _bookings.Cancel(first.Id);
+
+        var second = _bookings.Create(_space.Id, "Bo", "bo@example.com", Monday9, Monday9.AddHours(2));
+
+        Assert.Equal(BookingStatus.Active, second.Status);
+    }
+
+    [Fact]
+    public void Cancel_marks_the_booking_cancelled()
+    {
+        var booking = _bookings.Create(_space.Id, "Ana", "ana@example.com", Monday9, Monday9.AddHours(2));
+
+        _bookings.Cancel(booking.Id);
+
+        using var context = _database.CreateContext();
+        Assert.Equal(BookingStatus.Cancelled, context.Bookings.Single(b => b.Id == booking.Id).Status);
+    }
+
+    [Fact]
+    public void Cancel_twice_is_rejected()
+    {
+        var booking = _bookings.Create(_space.Id, "Ana", "ana@example.com", Monday9, Monday9.AddHours(2));
+        _bookings.Cancel(booking.Id);
+
+        Assert.Throws<BookingNotActiveException>(() => _bookings.Cancel(booking.Id));
+    }
+
+    public void Dispose() => _database.Dispose();
+}
