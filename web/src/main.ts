@@ -8,5 +8,6 @@ if (app) {
     start: new Date(2030, 0, 7, 9, 0),
     end: new Date(2030, 0, 7, 11, 0),
     status: "active",
+    amountCents: 3000,
   });
 }

@@ -1,4 +1,5 @@
 import { formatTimeRange } from "./format";
+import { formatPrice } from "./price";
 
 export interface BookingView {
   id: number;
@@ -6,6 +7,7 @@ export interface BookingView {
   start: Date;
   end: Date;
   status: "active" | "cancelled";
+  amountCents: number;
 }
 
 export function renderBookingCard(booking: BookingView): string {
@@ -16,6 +18,7 @@ export function renderBookingCard(booking: BookingView): string {
   return `<article class="booking">
   <h2>${booking.spaceName}</h2>
   <p data-test="booking-time">${formatTimeRange(booking.start, booking.end)}</p>
+  <p data-test="booking-price">${formatPrice(booking.amountCents)}</p>
   ${cancel}
 </article>`;
 }
