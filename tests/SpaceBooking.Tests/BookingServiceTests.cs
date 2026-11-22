@@ -7,14 +7,14 @@ public class BookingServiceTests : IDisposable
 {
     private static readonly DateTime Monday9 = new(2030, 1, 7, 9, 0, 0);
 
-    private readonly TestDatabase _database = new();
+    private readonly TestServices _services = new();
     private readonly BookingService _bookings;
     private readonly Space _space;
 
     public BookingServiceTests()
     {
-        _space = new SpaceService(_database.Context).Create("Studio A", 12);
-        _bookings = new BookingService(_database.Context);
+        _space = _services.Spaces.Create("Studio A", 12);
+        _bookings = _services.Bookings;
     }
 
     [Fact]
@@ -22,12 +22,25 @@ public class BookingServiceTests : IDisposable
     {
         var booking = _bookings.Create(_space.Id, "Ana", "ana@example.com", Monday9, Monday9.AddHours(2));
 
-        using var context = _database.CreateContext();
+        using var context = _services.Database.CreateContext();
         var stored = context.Bookings.Single(b => b.Id == booking.Id);
         Assert.Equal(BookingStatus.Active, stored.Status);
         Assert.Equal(Monday9, stored.Start);
         Assert.Equal(Monday9.AddHours(2), stored.End);
         Assert.Equal("ana@example.com", stored.CustomerEmail);
+        Assert.Equal(0, stored.AmountCents);
+    }
+
+    [Fact]
+    public void Create_charges_the_hourly_rate_per_started_hour()
+    {
+        var studio = _services.Spaces.Create("Studio P", 6, hourlyRateCents: 1500);
+
+        var twoHours = _bookings.Create(studio.Id, "Ana", "ana@example.com", Monday9, Monday9.AddHours(2));
+        var ninetyMinutes = _bookings.Create(studio.Id, "Bo", "bo@example.com", Monday9.AddHours(3), Monday9.AddHours(4.5));
+
+        Assert.Equal(3000, twoHours.AmountCents);
+        Assert.Equal(3000, ninetyMinutes.AmountCents);
     }
 
     [Fact]
@@ -74,8 +87,11 @@ public class BookingServiceTests : IDisposable
 
         _bookings.Cancel(booking.Id);
 
-        using var context = _database.CreateContext();
-        Assert.Equal(BookingStatus.Cancelled, context.Bookings.Single(b => b.Id == booking.Id).Status);
+        using var context = _services.Database.CreateContext();
+        var stored = context.Bookings.Single(b => b.Id == booking.Id);
+        Assert.Equal(BookingStatus.Cancelled, stored.Status);
+        Assert.Equal(TestServices.Now, stored.CancelledAt);
+        Assert.Empty(_services.Gateway.Refunds);
     }
 
     [Fact]
@@ -87,5 +103,5 @@ public class BookingServiceTests : IDisposable
         Assert.Throws<BookingNotActiveException>(() => _bookings.Cancel(booking.Id));
     }
 
-    public void Dispose() => _database.Dispose();
+    public void Dispose() => _services.Dispose();
 }

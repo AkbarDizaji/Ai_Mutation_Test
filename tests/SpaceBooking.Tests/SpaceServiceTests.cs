@@ -4,46 +4,69 @@ namespace SpaceBooking.Tests;
 
 public class SpaceServiceTests : IDisposable
 {
-    private readonly TestDatabase _database = new();
-    private readonly SpaceService _spaces;
+    private static readonly DateTime Monday9 = new(2030, 1, 7, 9, 0, 0);
 
-    public SpaceServiceTests()
-    {
-        _spaces = new SpaceService(_database.Context);
-    }
+    private readonly TestServices _services = new();
 
     [Fact]
     public void Create_stores_the_space()
     {
-        var space = _spaces.Create("Studio A", 12);
+        var space = _services.Spaces.Create("Studio A", 12, hourlyRateCents: 2500);
 
-        using var context = _database.CreateContext();
+        using var context = _services.Database.CreateContext();
         var stored = context.Spaces.Single(s => s.Id == space.Id);
         Assert.Equal("Studio A", stored.Name);
         Assert.Equal(12, stored.Capacity);
+        Assert.Equal(2500, stored.HourlyRateCents);
     }
 
     [Fact]
     public void Create_rejects_a_duplicate_name()
     {
-        _spaces.Create("Studio A", 12);
+        _services.Spaces.Create("Studio A", 12);
 
-        Assert.Throws<DuplicateSpaceNameException>(() => _spaces.Create("Studio A", 4));
+        Assert.Throws<DuplicateSpaceNameException>(() => _services.Spaces.Create("Studio A", 4));
     }
 
     [Fact]
     public void Delete_removes_the_space_and_its_bookings()
     {
-        var space = _spaces.Create("Studio A", 12);
-        var bookings = new BookingService(_database.Context);
-        bookings.Create(space.Id, "Ana", "ana@example.com", new DateTime(2030, 1, 1, 9, 0, 0), new DateTime(2030, 1, 1, 10, 0, 0));
+        var space = _services.Spaces.Create("Studio A", 12);
+        _services.Bookings.Create(space.Id, "Ana", "ana@example.com", Monday9, Monday9.AddHours(1));
 
-        _spaces.Delete(space.Id);
+        _services.Spaces.Delete(space.Id);
 
-        using var context = _database.CreateContext();
+        using var context = _services.Database.CreateContext();
         Assert.Empty(context.Spaces);
         Assert.Empty(context.Bookings);
     }
 
-    public void Dispose() => _database.Dispose();
+    [Fact]
+    public void Delete_is_rejected_while_the_space_has_an_active_paid_booking()
+    {
+        var paid = _services.Spaces.Create("Studio A", 12, hourlyRateCents: 1500);
+        var free = _services.Spaces.Create("Studio B", 4);
+        _services.Bookings.Create(paid.Id, "Ana", "ana@example.com", Monday9, Monday9.AddHours(2));
+        _services.Bookings.Create(free.Id, "Bo", "bo@example.com", Monday9, Monday9.AddHours(2));
+
+        Assert.Throws<SpaceHasPaidBookingsException>(() => _services.Spaces.Delete(paid.Id));
+
+        using var context = _services.Database.CreateContext();
+        Assert.Contains(context.Spaces, s => s.Id == paid.Id);
+    }
+
+    [Fact]
+    public void Delete_is_allowed_once_paid_bookings_are_cancelled()
+    {
+        var space = _services.Spaces.Create("Studio A", 12, hourlyRateCents: 1500);
+        var booking = _services.Bookings.Create(space.Id, "Ana", "ana@example.com", Monday9, Monday9.AddHours(2));
+        _services.Bookings.Cancel(booking.Id);
+
+        _services.Spaces.Delete(space.Id);
+
+        using var context = _services.Database.CreateContext();
+        Assert.Empty(context.Spaces);
+    }
+
+    public void Dispose() => _services.Dispose();
 }

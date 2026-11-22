@@ -15,3 +15,15 @@ public sealed class BookingOverlapException(int spaceId)
 
 public sealed class BookingNotActiveException(int bookingId)
     : BookingDomainException(string.Format(Strings.BookingNotActive, bookingId));
+
+public sealed class SpaceHasPaidBookingsException(int spaceId)
+    : BookingDomainException(string.Format(Strings.SpaceHasPaidBookings, spaceId));
+
+public sealed class BookingAlreadyPaidException(int bookingId)
+    : BookingDomainException(string.Format(Strings.BookingAlreadyPaid, bookingId));
+
+public sealed class PaymentDeclinedException(int bookingId, string maskedEmail)
+    : BookingDomainException(string.Format(Strings.PaymentDeclined, bookingId, maskedEmail));
+
+public sealed class RefundFailedException(int bookingId)
+    : BookingDomainException(string.Format(Strings.RefundFailed, bookingId));

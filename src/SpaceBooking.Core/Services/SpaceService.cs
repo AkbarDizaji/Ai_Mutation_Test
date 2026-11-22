@@ -5,12 +5,12 @@ namespace SpaceBooking.Core.Services;
 
 public sealed class SpaceService(BookingDbContext db)
 {
-    public Space Create(string name, int capacity)
+    public Space Create(string name, int capacity, long hourlyRateCents = 0)
     {
         if (db.Spaces.Any(s => s.Name == name))
             throw new DuplicateSpaceNameException(name);
 
-        var space = new Space { Name = name, Capacity = capacity };
+        var space = new Space { Name = name, Capacity = capacity, HourlyRateCents = hourlyRateCents };
         db.Spaces.Add(space);
         db.SaveChangesOrThrow(() => new DuplicateSpaceNameException(name));
         return space;
@@ -19,6 +19,11 @@ public sealed class SpaceService(BookingDbContext db)
     public void Delete(int spaceId)
     {
         var space = db.Spaces.Single(s => s.Id == spaceId);
+        var hasPaidBookings = db.Bookings.Any(b =>
+            b.SpaceId == spaceId && b.Status == BookingStatus.Active && b.AmountCents > 0);
+        if (hasPaidBookings)
+            throw new SpaceHasPaidBookingsException(spaceId);
+
         db.Spaces.Remove(space);
         db.SaveChanges();
     }
