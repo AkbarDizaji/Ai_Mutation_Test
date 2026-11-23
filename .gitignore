@@ -4,7 +4,6 @@ obj/
 .vs/
 .idea/
 TestResults/
-StrykerOutput/
 web/node_modules/
 web/dist/
 *.db
