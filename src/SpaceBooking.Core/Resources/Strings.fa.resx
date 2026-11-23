@@ -48,9 +48,9 @@
     <value>زمان پایان رزرو باید بعد از زمان شروع باشد.</value>
   </data>
   <data name="BookingOverlap" xml:space="preserve">
-    <value>فضای {0} در این بازه از قبل رزرو شده است.</value>
+    <value>فضای {0} در این بازه‌ی زمانی رزرو شده است.</value>
   </data>
   <data name="BookingNotActive" xml:space="preserve">
-    <value>رزرو {0} فعال نیست.</value>
+    <value>رزرو {0} دیگر فعال نیست.</value>
   </data>
 </root>
