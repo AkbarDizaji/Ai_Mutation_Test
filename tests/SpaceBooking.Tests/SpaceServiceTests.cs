@@ -32,6 +32,22 @@ public class SpaceServiceTests : IDisposable
     }
 
     [Fact]
+    public void Create_trims_the_name()
+    {
+        var space = _spaces.Create("  Studio A ", 12);
+
+        Assert.Equal("Studio A", space.Name);
+    }
+
+    [Fact]
+    public void Create_rejects_a_name_that_differs_only_in_case()
+    {
+        _spaces.Create("Studio A", 12);
+
+        Assert.Throws<DuplicateSpaceNameException>(() => _spaces.Create("studio a", 4));
+    }
+
+    [Fact]
     public void Delete_removes_the_space_and_its_bookings()
     {
         var space = _spaces.Create("Studio A", 12);

@@ -7,6 +7,7 @@ public sealed class SpaceService(BookingDbContext db)
 {
     public Space Create(string name, int capacity)
     {
+        name = name.Trim();
         if (db.Spaces.Any(s => s.Name == name))
             throw new DuplicateSpaceNameException(name);
 
