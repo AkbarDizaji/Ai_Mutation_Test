@@ -12,7 +12,7 @@ public interface IFeatureFlags
 
 public sealed class StaticFeatureFlags(IEnumerable<string> enabledFlags) : IFeatureFlags
 {
-    private readonly HashSet<string> _enabled = new(enabledFlags, StringComparer.OrdinalIgnoreCase);
+    private readonly HashSet<string> _enabled = new(enabledFlags);
 
     public bool IsEnabled(string flag) => _enabled.Contains(flag);
 }
