@@ -6,6 +6,7 @@ public class Payment
     public int BookingId { get; set; }
     public Booking? Booking { get; set; }
     public long AmountCents { get; set; }
+    public long CapturedCents { get; set; }
     public long RefundedCents { get; set; }
     public PaymentStatus Status { get; set; }
     public string? ProviderReference { get; set; }

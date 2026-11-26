@@ -65,6 +65,15 @@ namespace SpaceBooking.Core.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Customer {0} already has {1} active bookings..
+        /// </summary>
+        public static string BookingLimitReached {
+            get {
+                return ResourceManager.GetString("BookingLimitReached", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Booking {0} is not active..
         /// </summary>
         public static string BookingNotActive {

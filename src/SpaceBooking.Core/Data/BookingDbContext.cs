@@ -15,6 +15,7 @@ public class BookingDbContext(DbContextOptions<BookingDbContext> options) : DbCo
         modelBuilder.Entity<Space>(space =>
         {
             space.Property(s => s.Name).HasMaxLength(120);
+            space.Property(s => s.TimeZoneId).HasMaxLength(64);
             space.HasIndex(s => s.Name).IsUnique();
         });
 

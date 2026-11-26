@@ -65,4 +65,7 @@
   <data name="RefundFailed" xml:space="preserve">
     <value>The refund for booking {0} could not be completed.</value>
   </data>
+  <data name="BookingLimitReached" xml:space="preserve">
+    <value>Customer {0} already has {1} active bookings.</value>
+  </data>
 </root>

@@ -65,4 +65,7 @@
   <data name="RefundFailed" xml:space="preserve">
     <value>بازپرداخت رزرو {0} انجام نشد.</value>
   </data>
+  <data name="BookingLimitReached" xml:space="preserve">
+    <value>مشتری {0} از قبل {1} رزرو فعال دارد.</value>
+  </data>
 </root>

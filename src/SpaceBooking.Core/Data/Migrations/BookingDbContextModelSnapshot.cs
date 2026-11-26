@@ -97,6 +97,9 @@ namespace SpaceBooking.Core.Data.Migrations
                     b.Property<int>("BookingId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<long>("CapturedCents")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("ProviderReference")
                         .HasMaxLength(100)
                         .HasColumnType("TEXT");
@@ -130,6 +133,11 @@ namespace SpaceBooking.Core.Data.Migrations
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(120)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("TimeZoneId")
+                        .IsRequired()
+                        .HasMaxLength(64)
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
