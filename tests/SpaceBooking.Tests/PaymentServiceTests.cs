@@ -26,8 +26,21 @@ public class PaymentServiceTests : IDisposable
         var stored = context.Payments.Single(p => p.Id == payment.Id);
         Assert.Equal(_booking.Id, stored.BookingId);
         Assert.Equal(4000, stored.AmountCents);
+        Assert.Equal(4000, stored.CapturedCents);
         Assert.Equal(PaymentStatus.Captured, stored.Status);
         Assert.Equal("ch_1", stored.ProviderReference);
+    }
+
+    [Fact]
+    public void Charge_with_a_deposit_captures_only_the_deposit()
+    {
+        var payment = _services.Payments.Charge(_booking.Id, depositCents: 1000);
+
+        Assert.Equal([("ana@example.com", 1000L)], _services.Gateway.Charges);
+        using var context = _services.Database.CreateContext();
+        var stored = context.Payments.Single(p => p.Id == payment.Id);
+        Assert.Equal(4000, stored.AmountCents);
+        Assert.Equal(1000, stored.CapturedCents);
     }
 
     [Fact]

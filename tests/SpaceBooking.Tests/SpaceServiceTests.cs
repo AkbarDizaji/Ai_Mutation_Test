@@ -11,13 +11,14 @@ public class SpaceServiceTests : IDisposable
     [Fact]
     public void Create_stores_the_space()
     {
-        var space = _services.Spaces.Create("Studio A", 12, hourlyRateCents: 2500);
+        var space = _services.Spaces.Create("Studio A", 12, hourlyRateCents: 2500, timeZoneId: "Europe/Amsterdam");
 
         using var context = _services.Database.CreateContext();
         var stored = context.Spaces.Single(s => s.Id == space.Id);
         Assert.Equal("Studio A", stored.Name);
         Assert.Equal(12, stored.Capacity);
         Assert.Equal(2500, stored.HourlyRateCents);
+        Assert.Equal("Europe/Amsterdam", stored.TimeZoneId);
     }
 
     [Fact]

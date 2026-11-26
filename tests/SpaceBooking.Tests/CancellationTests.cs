@@ -1,11 +1,12 @@
 using SpaceBooking.Core.Domain;
+using SpaceBooking.Core.Features;
 using SpaceBooking.Core.Services;
 
 namespace SpaceBooking.Tests;
 
 public class CancellationTests : IDisposable
 {
-    private readonly TestServices _services = new();
+    private readonly TestServices _services = new(FeatureFlags.PartialLateRefunds);
     private readonly Space _space;
 
     public CancellationTests()
@@ -45,16 +46,16 @@ public class CancellationTests : IDisposable
     }
 
     [Fact]
-    public void Cancel_less_than_a_day_before_the_start_refunds_nothing()
+    public void Cancel_less_than_a_day_before_the_start_refunds_half()
     {
         var booking = Book(TestServices.Now.AddHours(23));
         var payment = _services.Payments.Charge(booking.Id);
 
         _services.Bookings.Cancel(booking.Id);
 
-        Assert.Empty(_services.Gateway.Refunds);
+        Assert.Equal([(payment.ProviderReference!, 2000L)], _services.Gateway.Refunds);
         using var context = _services.Database.CreateContext();
-        Assert.Equal(0, context.Payments.Single(p => p.Id == payment.Id).RefundedCents);
+        Assert.Equal(2000, context.Payments.Single(p => p.Id == payment.Id).RefundedCents);
         Assert.Equal(BookingStatus.Cancelled, context.Bookings.Single(b => b.Id == booking.Id).Status);
     }
 

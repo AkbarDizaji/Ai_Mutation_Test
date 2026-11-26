@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using SpaceBooking.Core.Data;
 using SpaceBooking.Core.Domain;
@@ -23,6 +24,12 @@ public sealed class BookingService(
         if (overlaps)
             throw new BookingOverlapException(spaceId);
 
+        var activeBookings = db.Database
+            .SqlQuery<int>($"""SELECT COUNT(*) AS "Value" FROM "Bookings" WHERE "CustomerEmail" = {customerEmail} AND "Status" = 0""")
+            .Single();
+        if (activeBookings >= BookingPolicy.MaxActiveBookingsPerCustomer)
+            throw new BookingLimitReachedException(customerEmail, BookingPolicy.MaxActiveBookingsPerCustomer);
+
         var booking = new Booking
         {
             SpaceId = spaceId,
@@ -40,27 +47,13 @@ public sealed class BookingService(
 
     public void Cancel(int bookingId)
     {
-        var booking = db.Bookings.Single(b => b.Id == bookingId);
+        var booking = db.Bookings.Include(b => b.Space).Single(b => b.Id == bookingId);
         if (booking.Status != BookingStatus.Active)
             throw new BookingNotActiveException(bookingId);
 
         var now = clock.GetUtcNow().UtcDateTime;
         var payment = db.Payments.SingleOrDefault(p => p.BookingId == bookingId && p.Status == PaymentStatus.Captured);
-        long refunded = 0;
-        if (payment is not null)
-        {
-            refunded = refundPolicy.CalculateRefund(booking, payment, now);
-            if (refunded > 0)
-            {
-                var result = gateway.Refund(payment.ProviderReference!, refunded);
-                if (!result.Succeeded)
-                    throw new RefundFailedException(bookingId);
-
-                payment.RefundedCents = refunded;
-                payment.Status = refunded == payment.AmountCents ? PaymentStatus.Refunded : PaymentStatus.PartiallyRefunded;
-                logger.LogInformation("Refunded {AmountCents} cents for booking {BookingId}", refunded, bookingId);
-            }
-        }
+        var refund = payment is null ? 0 : refundPolicy.CalculateRefund(booking, payment, now);
 
         booking.Status = BookingStatus.Cancelled;
         booking.CancelledAt = now;
@@ -68,10 +61,22 @@ public sealed class BookingService(
         {
             Action = AuditActions.BookingCancelled,
             BookingId = bookingId,
-            AmountCents = refunded,
+            AmountCents = refund,
             At = now,
         });
         db.SaveChanges();
+
+        if (refund > 0)
+        {
+            var result = gateway.Refund(payment!.ProviderReference!, refund);
+            if (!result.Succeeded)
+                throw new RefundFailedException(bookingId);
+
+            payment.RefundedCents = refund;
+            payment.Status = refund == payment.CapturedCents ? PaymentStatus.Refunded : PaymentStatus.PartiallyRefunded;
+            logger.LogInformation("Refunded {AmountCents} cents for booking {BookingId}", refund, bookingId);
+            db.SaveChanges();
+        }
     }
 
     private static long CalculateAmount(long hourlyRateCents, DateTime start, DateTime end)

@@ -81,6 +81,19 @@ public class BookingServiceTests : IDisposable
     }
 
     [Fact]
+    public void Create_limits_how_many_active_bookings_a_customer_holds()
+    {
+        _bookings.Create(_space.Id, "Bo", "bo@example.com", Monday9, Monday9.AddHours(1));
+        for (var day = 1; day <= 3; day++)
+            _bookings.Create(_space.Id, "Ana", "ana@example.com", Monday9.AddDays(day), Monday9.AddDays(day).AddHours(1));
+
+        var error = Assert.Throws<BookingLimitReachedException>(
+            () => _bookings.Create(_space.Id, "Ana", "ana@example.com", Monday9.AddDays(4), Monday9.AddDays(4).AddHours(1)));
+
+        Assert.Equal("booking_limit_reached", error.Code);
+    }
+
+    [Fact]
     public void Cancel_marks_the_booking_cancelled()
     {
         var booking = _bookings.Create(_space.Id, "Ana", "ana@example.com", Monday9, Monday9.AddHours(2));

@@ -5,12 +5,18 @@ namespace SpaceBooking.Core.Services;
 
 public sealed class SpaceService(BookingDbContext db)
 {
-    public Space Create(string name, int capacity, long hourlyRateCents = 0)
+    public Space Create(string name, int capacity, long hourlyRateCents = 0, string timeZoneId = "UTC")
     {
         if (db.Spaces.Any(s => s.Name == name))
             throw new DuplicateSpaceNameException(name);
 
-        var space = new Space { Name = name, Capacity = capacity, HourlyRateCents = hourlyRateCents };
+        var space = new Space
+        {
+            Name = name,
+            Capacity = capacity,
+            HourlyRateCents = hourlyRateCents,
+            TimeZoneId = timeZoneId,
+        };
         db.Spaces.Add(space);
         db.SaveChangesOrThrow(() => new DuplicateSpaceNameException(name));
         return space;
