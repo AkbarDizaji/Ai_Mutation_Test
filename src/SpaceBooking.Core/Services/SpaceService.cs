@@ -7,6 +7,8 @@ public sealed class SpaceService(BookingDbContext db)
 {
     public Space Create(string name, int capacity, long hourlyRateCents = 0, string timeZoneId = "UTC")
     {
+        if (hourlyRateCents < 0)
+            throw new ArgumentOutOfRangeException(nameof(hourlyRateCents));
         if (db.Spaces.Any(s => s.Name == name))
             throw new DuplicateSpaceNameException(name);
 
