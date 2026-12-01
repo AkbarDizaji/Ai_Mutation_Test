@@ -7,3 +7,4 @@ TestResults/
 web/node_modules/
 web/dist/
 *.db
+__pycache__/

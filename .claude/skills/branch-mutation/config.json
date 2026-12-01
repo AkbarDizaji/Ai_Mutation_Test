@@ -1,0 +1,85 @@
+{
+  "runs_dir": "~/Documents/branch-mutation-runs",
+  "base_branch": "main",
+  "code_extensions": [
+    ".cs",
+    ".ts",
+    ".tsx"
+  ],
+  "excluded": [
+    "**/Migrations/**",
+    "**/*.Designer.cs",
+    "**/*.g.cs",
+    "**/*ModelSnapshot.cs",
+    "**/*.resx",
+    "**/dist/**",
+    "**/node_modules/**",
+    ".claude/**"
+  ],
+  "tests": [
+    "tests/**",
+    "web/test/**",
+    "**/*.test.ts",
+    "**/*.spec.ts",
+    "**/*Tests.cs"
+  ],
+  "low_value": [
+    "src/**/Domain/**",
+    "src/**/I[A-Z]*.cs"
+  ],
+  "copy_ignored": [
+    "web/node_modules"
+  ],
+  "copy_local_config": [
+    "**/appsettings.*.json",
+    "**/.env",
+    "**/.env.*",
+    "**/*.local.json",
+    "NuGet.Config",
+    "nuget.config"
+  ],
+  "skip_untracked": [
+    ".claude/**",
+    "**/.DS_Store"
+  ],
+  "timeout_factor": 3,
+  "min_timeout_seconds": 20,
+  "stacks": [
+    {
+      "name": "dotnet",
+      "kind": "dotnet",
+      "sources": [
+        "src/**/*.cs"
+      ],
+      "test_projects": [
+        "tests/**/*.csproj"
+      ],
+      "ui_markers": [
+        "Selenium",
+        "Playwright",
+        "Appium"
+      ],
+      "always_filter": "Category!=UI"
+    },
+    {
+      "name": "web",
+      "kind": "vitest",
+      "root": "web",
+      "sources": [
+        "web/src/**/*.ts",
+        "web/src/**/*.tsx"
+      ],
+      "tests": [
+        "web/test/**/*.test.ts",
+        "web/src/**/*.test.ts"
+      ],
+      "build": "npm run build"
+    }
+  ],
+  "second_model": {
+    "binary": "codex",
+    "command": "codex exec -m gpt-6.2-sol --sandbox read-only --skip-git-repo-check -C {workdir} --output-last-message {out} \"$(cat {prompt_file})\"",
+    "timeout_seconds": 900,
+    "max_mutations": 5
+  }
+}
