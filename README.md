@@ -1,3 +1,6 @@
+An AI-powered mutation testing approach that introduces realistic bugs into changed code, identifies weaknesses in existing tests, and suggests targeted improvements before merging.
+
+
 # Space Booking
 
 ## Requirements
